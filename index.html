@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>모비노기 숙제</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 다정하고 가벼운 모험가 수첩, 매일 여는 도구
+   IDEA: 에린 모험가가 들고 다니는 의뢰 수첩 — 캐릭터마다 책갈피 한 장
+   PICTURE: 다섯 캐릭터 책갈피 카드(진행 막대)와 바로 아래 체크리스트 자체
+   COLOUR and TYPE: 화이트 배경 + 연한 그레이 띠·면 + 산호색 포인트, 제목 Jua / 본문 Noto Sans KR
+   LAYOUT: 상단 띠(제목·초기화 시계) → 캐릭터 책갈피 → 2단 카드 격자, 600px 아래 1단 */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141517);--card:light-dark(#ffffff,#1d1e21);--ink:light-dark(#23262b,#eceef1);
+--mute:light-dark(#7a808a,#9aa0a9);--line:light-dark(#e5e7eb,#33363b);--plum:light-dark(#f1f2f4,#1f2023);--plum2:light-dark(#e8eaed,#34373c);
+--accent:#ff6b5b;--ok:light-dark(#5f6670,#b4bac2);--okbg:light-dark(#f4f5f7,#2a2c30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.jua{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400}
+.top{background:var(--plum);color:var(--ink);border-bottom:1px solid var(--line);padding:clamp(22px,3.5vw,40px) max(5vw,16px) 84px}
+.top h1{margin:0;font-size:clamp(32px,5vw,46px);line-height:1.05}
+.clocks{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:14px;color:var(--mute)}
+.clocks b{color:var(--ink);font-weight:700;white-space:nowrap}
+.sync{opacity:.8}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 48px}
+.chars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:-60px}
+.ch{all:unset;cursor:pointer;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 12px 14px;box-shadow:0 4px 14px rgba(20,25,35,.07);display:flex;flex-direction:column;gap:6px;min-height:44px}
+.ch:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ch[aria-pressed=true]{border-color:var(--accent);box-shadow:0 8px 22px rgba(255,107,91,.28)}
+.ch .nm{font-family:Jua,sans-serif;font-size:19px;line-height:1.1;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.badge{font:700 11px "Noto Sans KR",sans-serif;background:var(--accent);color:#fff;border-radius:99px;padding:1px 7px}
+.bar{height:7px;border-radius:9px;background:var(--plum2);overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);border-radius:9px;transition:width .3s}
+.bar.d i{background:var(--ok)}
+.mini{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:6px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 18px 10px}
+.card.full{grid-column:1/-1}
+.card h2{margin:0 0 4px;font-size:24px;line-height:1.1;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card h2 small{font:500 14px "Noto Sans KR",sans-serif;color:var(--mute);white-space:nowrap}
+.sub{font-size:13px;color:var(--mute);margin:0 0 8px}
+.row{display:flex;align-items:center;gap:12px;min-height:46px;padding:4px 0;border-top:1px solid var(--line);cursor:pointer}
+.row:first-of-type{border-top:0}
+.row input{position:absolute;opacity:0;width:1px;height:1px}
+.box{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--mute);display:grid;place-items:center;transition:background .15s,border-color .15s}
+.box svg{width:16px;height:16px;opacity:0}
+.row input:checked+.box{background:var(--accent);border-color:var(--accent)}.row input:checked+.box svg{opacity:1}
+.row input:focus-visible+.box{outline:3px solid var(--ok);outline-offset:2px}
+.row input:disabled+.box{opacity:.35}
+.lbl{flex:1}.lbl em{font-style:normal;color:var(--mute);font-size:13px;display:block;line-height:1.35}
+.row.done .lbl>span{color:var(--mute);text-decoration:line-through}
+.tag{font-size:12px;font-weight:700;color:var(--accent);border:1.5px solid var(--accent);border-radius:99px;padding:0 7px;margin-right:6px;white-space:nowrap}
+.grp{margin:6px 0 2px;padding:10px 12px 4px;background:var(--okbg);border-radius:12px}
+.grp .gt{font-weight:700;font-size:15px;display:flex;justify-content:space-between}
+.grp .gt span{color:var(--mute);font-weight:500;font-size:13px}
+.grp .row{min-height:42px;border-color:transparent}
+.x{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:2px 8px;flex:1;align-items:baseline}
+.x b{font-weight:700}.x .ar{color:var(--mute)}.x .ar strong{color:var(--ink);font-weight:500}
+.bread{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;margin:6px 0 4px;background:var(--okbg);border-radius:12px}
+.bread .n{font-family:Jua,sans-serif;font-size:30px;line-height:1}
+.step{all:unset;cursor:pointer;width:44px;height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:20px;font-weight:700}
+.step:focus-visible,.clr:focus-visible{outline:3px solid var(--accent)}
+.hint{font-size:13px;color:var(--mute)}
+.towns{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.town{border:1px solid var(--line);border-radius:14px;padding:10px 12px 4px}
+.town h3{margin:0 0 2px;font:400 19px Jua,sans-serif;display:flex;justify-content:space-between}
+.town h3 span{font:500 13px "Noto Sans KR",sans-serif;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0 10px}
+.chip{all:unset;cursor:pointer;font-size:14px;padding:0 12px;min-height:36px;display:inline-flex;align-items:center;border-radius:99px;border:1.5px solid var(--line);background:var(--card)}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff;text-decoration:line-through}
+.chip:focus-visible{outline:3px solid var(--ok)}
+.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:18px;font-size:13px;color:var(--mute)}
+.clr{all:unset;cursor:pointer;font-size:14px;padding:0 14px;min-height:44px;display:inline-flex;align-items:center;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.clr.arm{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.chars{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.chars{grid-template-columns:repeat(2,minmax(0,1fr))}.top{padding-bottom:76px}.card{padding:14px 14px 8px}}
+@media(prefers-reduced-motion:reduce){.bar i,.box{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>모비노기 숙제 수첩</h1>
+  <div class="clocks">
+    <span>일일 초기화까지 <b id="cd">-</b></span>
+    <span>주간 초기화까지 <b id="cw">-</b></span>
+    <span class="sync" id="sync">이 브라우저에 저장 중</span>
+  </div>
+</header>
+<main class="wrap">
+  <nav class="chars" id="chars" aria-label="캐릭터 선택"></nav>
+  <div class="grid" id="grid"></div>
+  <div class="foot">
+    <span>매일 오전 6시, 매주 월요일 오전 6시(한국 시간)에 자동으로 초기화돼요. 통밀빵 개수는 초기화되지 않아요.</span>
+    <button class="clr" id="clr" type="button">이 캐릭터 체크 모두 해제</button>
+  </div>
+</main>
+<script>
+{
+const CHARS=['곽수환','노은율','차일주','우승민','현우진'];
+const WEEKLY=[
+ {id:'abyss',t:'어비스 3회',subs:[['ab1','정박지'],['ab2','동굴'],['ab3','물길']]},
+ {id:'raid',t:'레이드 4회',subs:[['rd1','스카스'],['rd2','카브락'],['rd3','에이렐'],['rd4','서큐버스']]},
+ {id:'req',t:'주간 정기 의뢰',subs:[['rq1','심층 던전 3회'],['rq2','던전 5회'],['rq3','사냥터 5회']]},
+ {id:'deep',t:'주간 심층 매어 1회'},
+ {id:'wraid',t:'레이드 1회',tag:'주말'},
+ {id:'wabyss',t:'어비스 3회',tag:'주말',note:'체크하면 위의 어비스 3회도 함께 체크돼요'},
+ {id:'widun',t:'아이던 퀘스트',tag:'주말',win:1},
+ {id:'job',t:'주간 멤버십 아르바이트'}];
+const DAILY=[['dd1','요일 던전'],['dd2','동전 소비'],['dd3','공물 소비'],['dd4','로나와 인사 및 상점']];
+const XD=[['xd1','케이틴','우유 10개','통밀빵 3개','통밀빵 +3 자동 반영'],['xd2','앨빈','야채볶음 2개','상급 목재 8개'],
+ ['xd3','제이미','생크림 케이크 1개','상급 옷감+ 4개'],['xd4','제이미','사과 수플레 2개','상급 옷감 4개']];
+const XW=[['xw1','델렌','오트밀 영양죽 5개','특급 가죽 2개'],['xw2','델렌','가든 샐러드 4개','특급 목재 2개'],
+ ['xw3','델렌','호박 스프 4개','최상급 가죽+ 2개'],['xw4','델렌','호박 스프 4개','최상급 목재+ 2개'],
+ ['xw5','엘레노아','푸딩 4개','특급 옷감 2개'],['xw6','엘레노아','비스킷 4개','특급 실크 2개'],
+ ['xw7','도나','호박 파이 3개','성수 10개'],['xw8','오슬라','파프리카 스튜 4개','백금강괴 2개'],
+ ['xw9','오슬라','카레라이스 4개','운철괴 2개'],['xw10','아이데른','농어 매운탕 1개','은합금괴 10개'],
+ ['xw11','여관','하트 토큰 200개','성수 20개'],['xw12','여관','하트 토큰 40개','염색약 선택 상자 1개']];
+const TOWNS=[['이멘마하',['생크림','소금','마늘','딸기','당근','토마토','생강','레몬','파프리카','샐러리','동전무당벌레','데코 재료','네잎클로버','산뜻 버섯 진액']],
+ ['반호르',['소금','마늘','레몬','무','동전무당벌레','네잎클로버']],
+ ['던바튼',['옷감','소금','설탕','사과','마늘','레몬','토마토','아스파라거스','완두콩','쑥쑥 버섯 진액','튼튼 버섯 진액','새록 버섯 진액']],
+ ['티르코네일',['옷감','소금','설탕','사과']]];
+const BUY='bd1',KETIN='xd1';
+const wLeaves=WEEKLY.flatMap(w=>w.subs?w.subs.map(s=>s[0]):[w.id]);
+const dLeaves=[...DAILY.map(d=>d[0]),...XD.map(x=>x[0]),BUY];
+const xwLeaves=XW.map(x=>x[0]);
+const shopLeaves=TOWNS.flatMap((t,i)=>t[1].map((_,j)=>'s'+i+'_'+j));
+const KEY='mabimo-tracker-v1',H=3600e3,DAY=24*H;
+const ck='<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function gameT(){return Date.now()+9*H-6*H}
+function iso(t){return new Date(t).toISOString().slice(0,10)}
+function keys(){const t=gameT(),d0=Math.floor(t/DAY)*DAY,wd=(new Date(d0).getUTCDay()+6)%7,w0=d0-wd*DAY;
+ const off=t-w0;return {dk:iso(d0),wk:iso(w0),nd:d0+DAY-t,nw:w0+7*DAY-t,idun:off>=5*DAY&&off<6*DAY+12*H}}
+function blank(){return {ts:0,dk:'',wk:'',sel:0,c:CHARS.map(()=>({w:{},d:{},bread:0}))}}
+function normalize(s){const b=blank();if(!s||!Array.isArray(s.c))return b;
+ s.c=CHARS.map((_,i)=>Object.assign({w:{},d:{},bread:0},s.c[i]||{}));return Object.assign(b,s)}
+let S=blank();
+try{S=normalize(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+
+function rollover(){const k=keys();let ch=false;
+ if(S.dk!==k.dk){S.c.forEach(c=>c.d={});S.dk=k.dk;ch=true}
+ if(S.wk!==k.wk){S.c.forEach(c=>c.w={});S.wk=k.wk;ch=true}
+ return ch}
+
+let ref=null,timer=null;
+function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ if(ref){clearTimeout(timer);timer=setTimeout(()=>{ref.set(JSON.parse(JSON.stringify(S))).then(()=>setSync('계정에 저장됨 · 모든 기기에서 같이 보여요')).catch(()=>setSync('계정 저장 실패 · 이 브라우저에만 저장 중'))},700)}}
+function setSync(t){document.getElementById('sync').textContent=t}
+
+const C=()=>S.c[S.sel];
+const pct=(o,ls)=>ls.length?Math.round(ls.filter(k=>o[k]).length/ls.length*100):0;
+function wAll(c){return [...wLeaves,...xwLeaves,...shopLeaves]}
+
+function row(k,on,label,note,extra=''){
+ return `<label class="row${on?' done':''}"><input type="checkbox" data-k="${k}"${on?' checked':''}${extra}><span class="box">${ck}</span><span class="lbl">${label}${note?`<em>${note}</em>`:''}</span></label>`}
+function xrow(k,on,x){
+ return `<label class="row${on?' done':''}"><input type="checkbox" data-k="${k}"${on?' checked':''}><span class="box">${ck}</span><span class="x"><b>${x[1]}</b><span class="ar">${x[2]} → <strong>${x[3]}</strong>${x[4]?`<em style="display:block;font-style:normal;font-size:12px">${x[4]}</em>`:''}</span></span></label>`}
+
+function render(){
+ document.getElementById('chars').innerHTML=CHARS.map((n,i)=>{const c=S.c[i];
+  const wp=pct(c.w,[...wLeaves,...xwLeaves]),dp=pct(c.d,dLeaves);
+  return `<button class="ch" type="button" data-ch="${i}" aria-pressed="${i===S.sel}"><span class="nm">${n}${i===0?'<span class="badge">대표</span>':''}</span>
+  <span class="mini"><span>주간</span><span>${wp}%</span></span><span class="bar"><i style="width:${wp}%"></i></span>
+  <span class="mini"><span>매일</span><span>${dp}%</span></span><span class="bar d"><i style="width:${dp}%"></i></span>
+  <span class="mini"><span>통밀빵</span><span>${c.bread}개</span></span></button>`}).join('');
+ const c=C(),w=c.w,d=c.d;
+ const weekly=WEEKLY.map(it=>{
+  if(it.subs){const n=it.subs.filter(s=>w[s[0]]).length;
+   return `<div class="grp"><div class="gt">${it.t}<span>${n}/${it.subs.length}</span></div>${it.subs.map(s=>row(s[0],w[s[0]],`<span>${s[1]}</span>`)).join('')}</div>`}
+  if(it.win){const op=keys().idun;return row(it.id,w[it.id],`<span class="tag">${it.tag}</span><span>${it.t}</span>`,op?'토요일 06시 ~ 일요일 18시 · 지금 할 수 있어요':'토요일 06시 ~ 일요일 18시에만 체크할 수 있어요',op||w[it.id]?'':' disabled')}
+  return row(it.id,w[it.id],`${it.tag?`<span class="tag">${it.tag}</span>`:''}<span>${it.t}</span>`,it.note||(it.tag?'토요일 06시 ~ 월요일 06시':''))}).join('');
+ const can=c.bread>=10||d[BUY];
+ document.getElementById('grid').innerHTML=`
+ <section class="card"><h2>주간 숙제<small>${pct(w,wLeaves)}%</small></h2><p class="sub">${CHARS[S.sel]} · 월요일 06시 초기화</p>${weekly}</section>
+ <section class="card"><h2>매일 숙제<small>${pct(d,DAILY.map(x=>x[0]))}%</small></h2><p class="sub">매일 06시 초기화</p>
+  ${DAILY.map(x=>row(x[0],d[x[0]],`<span>${x[1]}</span>`)).join('')}
+  <h2 style="margin-top:18px">매일 구매</h2>
+  <div class="bread"><span class="hint" style="flex-basis:100%">보유 통밀빵</span>
+   <button class="step" type="button" data-b="-1" aria-label="통밀빵 1개 빼기">−</button><span class="n" id="bn">${c.bread}</span><button class="step" type="button" data-b="1" aria-label="통밀빵 1개 더하기">+</button>
+   <span class="hint">${c.bread>=10?'성수 교환 가능해요':`성수 교환까지 ${10-c.bread}개`}</span></div>
+  ${row(BUY,d[BUY],'<span><b>엔델리온</b> · 통밀빵 10개 → 성수 10개</span>',can?'체크하면 통밀빵이 10개 줄어요':'통밀빵이 10개 이상일 때 체크할 수 있어요',can?'':' disabled')}
+ </section>
+ <section class="card"><h2>물물교환 · 매일<small>${pct(d,XD.map(x=>x[0]))}%</small></h2><p class="sub">NPC · 주는 것 → 받는 것</p>${XD.map(x=>xrow(x[0],d[x[0]],x)).join('')}</section>
+ <section class="card"><h2>물물교환 · 주간<small>${pct(w,xwLeaves)}%</small></h2><p class="sub">NPC · 주는 것 → 받는 것</p>${XW.map(x=>xrow(x[0],w[x[0]],x)).join('')}</section>
+ <section class="card full"><h2>주간 구입 상품<small>${pct(w,shopLeaves)}%</small></h2><p class="sub">산 상품을 누르면 줄이 그어져요</p>
+  <div class="towns">${TOWNS.map((t,i)=>{const ks=t[1].map((_,j)=>'s'+i+'_'+j),n=ks.filter(k=>w[k]).length;
+   return `<div class="town"><h3>${t[0]}<span>${n}/${ks.length}</span></h3><div class="chips">${t[1].map((p,j)=>`<button class="chip" type="button" data-s="s${i}_${j}" aria-pressed="${!!w['s'+i+'_'+j]}">${p}</button>`).join('')}</div></div>`}).join('')}</div>
+ </section>`;
+ tick()}
+
+function fmt(ms){const h=Math.floor(ms/H),m=Math.floor(ms%H/60000);return h>=24?`${Math.floor(h/24)}일 ${h%24}시간`:`${h}시간 ${m}분`}
+function tick(){const k=keys();document.getElementById('cd').textContent=fmt(k.nd);document.getElementById('cw').textContent=fmt(k.nw)}
+
+function isDaily(k){return dLeaves.includes(k)}
+document.getElementById('grid').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;
+ const c=C(),on=e.target.checked,o=isDaily(k)?c.d:c.w;
+ if(k===BUY){if(on){if(c.bread<10){render();return}c.bread-=10}else c.bread+=10}
+ if(k===KETIN)c.bread=Math.max(0,c.bread+(on?3:-3));
+ if(on)o[k]=true;else delete o[k];
+ if(k==='wabyss'&&on)WEEKLY[0].subs.forEach(s=>c.w[s[0]]=true);
+ save();render()});
+document.getElementById('grid').addEventListener('click',e=>{const b=e.target.closest('[data-b],[data-s]');if(!b)return;const c=C();
+ if(b.dataset.b){c.bread=Math.max(0,c.bread+Number(b.dataset.b))}
+ else{const k=b.dataset.s;if(c.w[k])delete c.w[k];else c.w[k]=true}
+ save();render()});
+document.getElementById('chars').addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(!b)return;S.sel=Number(b.dataset.ch);save();render()});
+const clr=document.getElementById('clr');let arm=null;
+clr.addEventListener('click',()=>{if(!arm){clr.classList.add('arm');clr.textContent='한 번 더 누르면 해제돼요';arm=setTimeout(()=>{arm=null;clr.classList.remove('arm');clr.textContent='이 캐릭터 체크 모두 해제'},3000);return}
+ clearTimeout(arm);arm=null;clr.classList.remove('arm');clr.textContent='이 캐릭터 체크 모두 해제';const c=C();c.w={};c.d={};save();render()});
+
+if(rollover())save();
+render();
+let lastOpen=keys().idun;
+setInterval(()=>{const o=keys().idun;if(rollover()){save();render()}else if(o!==lastOpen)render();else tick();lastOpen=o},30000);
+
+async function pull(){if(!ref)return;try{const snap=await ref.get();const v=snap&&typeof snap.data==='function'?snap.data():snap;
+ if(v&&Array.isArray(v.c)&&(v.ts||0)>(S.ts||0)){const sel=S.sel;S=normalize(v);S.sel=sel;if(rollover())save();else try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}
+ else if(!v||!(v.ts>0)){save()}
+ setSync('계정에 저장됨 · 모든 기기에서 같이 보여요')}catch(e){setSync('이 브라우저에 저장 중')}}
+(async()=>{try{const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+ if(!db||!user)return;const id=await user.id();if(!id)return;
+ ref=db.collection('data/users/'+id).doc('tracker');await pull();
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()})}catch(e){}})();
+}
+</script>
+</body>
+</html>
